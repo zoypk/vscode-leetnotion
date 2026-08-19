@@ -1,7 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateCompanyDataset } from "./lib/data-validation.mjs";
+import {
+    validateCompanyDataset,
+    validateNeetCodeDataset,
+} from "./lib/data-validation.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -21,4 +24,18 @@ const companyStats = validateCompanyDataset(
 console.log(
     `Company data valid: ${companyStats.companies} companies, ${companyStats.questions} questions, `
     + `${companyStats.memberships} memberships; forward/reverse gaps: 0/0.`,
+);
+
+const neetCodeIndex = readJson("data/neetcode-index.json");
+const neetCodeContents = new Map();
+for (const fileName of readdirSync(join(repositoryRoot, "data", "neetcode-content"))) {
+    if (fileName.endsWith(".json")) {
+        const relativePath = `neetcode-content/${fileName}`;
+        neetCodeContents.set(relativePath, readJson(`data/${relativePath}`));
+    }
+}
+const neetCodeStats = validateNeetCodeDataset(neetCodeIndex, neetCodeContents);
+console.log(
+    `NeetCode data valid: ${neetCodeStats.problemCount} problems, ${neetCodeStats.contentFileCount} content files, `
+    + `${neetCodeStats.neetcode150Count} NeetCode 150 and ${neetCodeStats.blind75Count} Blind 75 entries.`,
 );
