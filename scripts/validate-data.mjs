@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+    COMPANY_PRODUCTION_MINIMUMS,
     validateCompanyDataset,
     validateJitLearningDataset,
     validateNeetCodeDataset,
@@ -21,6 +22,7 @@ const companyStats = validateCompanyDataset(
     readJson("data/companyTags.json"),
     readJson("data/questionCompanyTags.json"),
     readJson("data/company-data-provenance.json"),
+    { minimums: COMPANY_PRODUCTION_MINIMUMS },
 );
 console.log(
     `Company data valid: ${companyStats.companies} companies, ${companyStats.questions} questions, `
