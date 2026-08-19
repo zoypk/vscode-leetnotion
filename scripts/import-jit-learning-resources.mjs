@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { atomicWriteFiles } from "./lib/sync-utils.mjs";
 
 const EXPECTED_PROBLEM_COUNT = 150;
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -81,5 +82,12 @@ const output = {
     problems,
 };
 
-fs.writeFileSync(outputPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
+atomicWriteFiles([{ path: outputPath, content: `${JSON.stringify(output, null, 2)}\n` }], {
+    validate: (stagedPaths) => {
+        const staged = JSON.parse(fs.readFileSync(stagedPaths.get(outputPath), "utf8"));
+        if (staged.problemCount !== EXPECTED_PROBLEM_COUNT || Object.keys(staged.problems).length !== EXPECTED_PROBLEM_COUNT) {
+            throw new Error("Generated JIT resource dataset failed staged validation");
+        }
+    },
+});
 console.log(`Wrote ${parsedProblemCount} learning-resource entries to ${path.relative(extensionRoot, outputPath)}`);
