@@ -1,5 +1,9 @@
 {
-  "source": "NeetCode-150-full-inline-JIT-concept-resources.md",
+  "schemaVersion": 1,
+  "source": {
+    "name": "NeetCode-150-full-inline-JIT-concept-resources.md",
+    "sha256": "296FFD42D0420AFDA51632B93D96FACD87761B1B59A034FE83213BBC9DC51E8B"
+  },
   "problemCount": 150,
   "problems": {
     "contains-duplicate": {
