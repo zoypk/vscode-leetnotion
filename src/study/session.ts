@@ -3,7 +3,7 @@ import * as show from "../commands/show";
 import { explorerNodeManager } from "../explorer/explorerNodeManager";
 import { defaultProblem, IProblem } from "../shared";
 import { ReviewItem } from "../reviews/types";
-import { StudyBacklogItem } from "./types";
+import { StudyBacklogItem, StudySectionId, StudyTodayItem } from "./types";
 import { studyService } from "./studyService";
 import { selectNextStudySessionItem } from "./sessionSelection";
 
@@ -18,7 +18,9 @@ export function stopStudySession(): void {
 }
 
 export async function startStudySession(): Promise<void> {
-    const nextItem = await studyService.getNextTodayItem();
+    const sections = await studyService.refresh();
+    const todaySection = sections.find((section) => section.id === StudySectionId.Today);
+    const nextItem = selectNextStudySessionItem((todaySection?.items ?? []) as StudyTodayItem[]);
     if (!nextItem) {
         studySessionActive = false;
         void vscode.window.showInformationMessage("No study items for today.");
@@ -59,11 +61,13 @@ function getProblem(target: ReviewItem | StudyBacklogItem): IProblem {
     }
 
     const tags = "tags" in target ? target.tags : [];
+    const companies = "companies" in target ? target.companies : [];
     return {
         ...defaultProblem,
         id: target.questionNumber,
         name: target.name,
         difficulty: target.difficulty,
         tags,
+        companies,
     };
 }
