@@ -147,7 +147,7 @@ export async function markStudyProblemDone(item: StudyBacklogItem | StudyNode): 
         }
 
         await studyTreeDataProvider.refresh();
-        await continueStudySession();
+        await continueStudySession(backlogItem.questionNumber);
     } catch (error) {
         await promptForOpenOutputChannel(`Failed to update study problem: ${error}`, DialogType.error);
     }

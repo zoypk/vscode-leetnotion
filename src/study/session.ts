@@ -5,6 +5,7 @@ import { defaultProblem, IProblem } from "../shared";
 import { ReviewItem } from "../reviews/types";
 import { StudyBacklogItem } from "./types";
 import { studyService } from "./studyService";
+import { selectNextStudySessionItem } from "./sessionSelection";
 
 let studySessionActive = false;
 
@@ -28,12 +29,12 @@ export async function startStudySession(): Promise<void> {
     await openStudyTarget(nextItem.kind === "review" ? nextItem.review : nextItem);
 }
 
-export async function continueStudySession(): Promise<void> {
+export async function continueStudySession(excludedQuestionNumber?: string): Promise<void> {
     if (!studySessionActive) {
         return;
     }
 
-    const nextItem = await studyService.getNextTodayItem();
+    const nextItem = selectNextStudySessionItem(await studyService.getTodayItems(), excludedQuestionNumber);
     if (!nextItem) {
         studySessionActive = false;
         void vscode.window.showInformationMessage("Study session complete.");
